@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f5f3ef;
+  --bg-surface: #ffffff;
+  --bg-ink: #161b22;
+  --accent-primary: #0f766e;
+  --accent-warm: #c2410c;
+  --border-subtle: #e2dfd7;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--bg-ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
