@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model InventoryItem {
+  id        Int      @id @default(autoincrement())
+  sku       String   @unique
+  name      String
+  stockQty  Int      @default(0)
+  unitPrice Float
+  orders    Order[]
+}
+
+model Partner {
+  id     Int     @id @default(autoincrement())
+  name   String
+  kind   String  // CUSTOMER | VENDOR
+  email  String
+  orders Order[]
+}
+
+model Order {
+  id          Int           @id @default(autoincrement())
+  orderType   String        // SALES | PURCHASE
+  quantity    Int
+  totalAmount Float
+  status      String        @default("CONFIRMED")
+  createdAt   DateTime      @default(now())
+  itemId      Int
+  partnerId   Int
+  item        InventoryItem @relation(fields: [itemId], references: [id])
+  partner     Partner       @relation(fields: [partnerId], references: [id])
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  category    String
+  description String
+  amount      Float
+  recordedAt  DateTime @default(now())
+}
+
+model StaffMember {
+  id     Int     @id @default(autoincrement())
+  name   String
+  role   String  // ADMIN | OPS | FINANCE
+  email  String  @unique
+  active Boolean @default(true)
+}
