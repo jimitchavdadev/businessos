@@ -11,10 +11,16 @@ import { JwtStrategy } from './jwt.strategy';
     PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET', 'businessos-dev-secret-key-min-32-chars-change-prod'),
-        signOptions: { expiresIn: config.get('JWT_EXPIRES_IN', '8h') as '8h' },
-      }),
+      useFactory: (config: ConfigService) => {
+        const secret = config.get<string>('JWT_SECRET');
+        if (!secret && process.env.NODE_ENV === 'production') {
+          throw new Error('JWT_SECRET must be set in production');
+        }
+        return {
+          secret: secret || 'businessos-dev-secret-key-min-32-chars-change-prod',
+          signOptions: { expiresIn: config.get('JWT_EXPIRES_IN', '8h') as '8h' },
+        };
+      },
     }),
   ],
   controllers: [AuthController],

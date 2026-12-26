@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PartyType, SalesOrderStatus, StockMovementType } from '@prisma/client';
 import { AuditService } from '../common/audit.service';
@@ -43,7 +44,7 @@ export class SalesOrdersService {
 
     const taxRate = dto.taxRate ?? 0.08;
     const totalAmount = Number((subtotal * (1 + taxRate)).toFixed(2));
-    const orderNumber = `SO-${Date.now().toString().slice(-6)}`;
+    const orderNumber = `SO-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 4).toUpperCase()}`;
 
     const order = await this.prisma.salesOrder.create({
       data: {
@@ -76,14 +77,14 @@ export class SalesOrdersService {
       if (order.status === SalesOrderStatus.CANCELLED) throw new BadRequestException('Cannot fulfill cancelled order');
 
       for (const line of order.lines) {
-        const item = await tx.item.findUnique({ where: { id: line.itemId } });
-        if (!item || item.stockQty < line.quantity) {
-          throw new BadRequestException(`Insufficient stock for item ${item?.sku ?? line.itemId}`);
-        }
-        await tx.item.update({
-          where: { id: line.itemId },
+        const updated = await tx.item.updateMany({
+          where: { id: line.itemId, stockQty: { gte: line.quantity } },
           data: { stockQty: { decrement: line.quantity } },
         });
+        if (updated.count === 0) {
+          const item = await tx.item.findUnique({ where: { id: line.itemId } });
+          throw new BadRequestException(`Insufficient stock for item ${item?.sku ?? line.itemId}`);
+        }
         await tx.stockMovement.create({
           data: {
             itemId: line.itemId,

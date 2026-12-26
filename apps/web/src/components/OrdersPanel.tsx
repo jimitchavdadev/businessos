@@ -126,9 +126,14 @@ export function OrdersPanel({ salesOrders, purchaseOrders, parties, items, onRef
                     <td className="px-4 py-3 font-mono text-xs">{o.status}</td>
                     <td className="px-4 py-3 text-right space-x-2">
                       {o.status === 'CONFIRMED' && (
-                        <button type="button" onClick={() => transitionOrder(`/sales-orders/${o.id}/fulfill`)} className="rounded bg-teal-700 px-2.5 py-1 text-xs text-white hover:bg-teal-800">
-                          Fulfill
-                        </button>
+                        <>
+                          <button type="button" onClick={() => transitionOrder(`/sales-orders/${o.id}/fulfill`)} className="rounded bg-teal-700 px-2.5 py-1 text-xs text-white hover:bg-teal-800">
+                            Fulfill
+                          </button>
+                          <button type="button" onClick={() => transitionOrder(`/sales-orders/${o.id}/cancel`)} className="rounded border border-slate-300 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-50">
+                            Cancel
+                          </button>
+                        </>
                       )}
                     </td>
                   </tr>

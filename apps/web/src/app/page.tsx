@@ -16,6 +16,7 @@ export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
   const [tab, setTab] = useState<Tab>('dashboard');
   const [booting, setBooting] = useState(true);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
   const [summary, setSummary] = useState<CashSummary | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [parties, setParties] = useState<Party[]>([]);
@@ -25,26 +26,31 @@ export default function HomePage() {
   const [employees, setEmployees] = useState<User[]>([]);
 
   const loadWorkspace = useCallback(async (activeUser: User) => {
-    const [sum, inv, pts, so, po, exp] = await Promise.all([
-      apiRequest<CashSummary>('/reports/cash-summary'),
-      apiRequest<Item[]>('/inventory/items'),
-      apiRequest<Party[]>('/parties'),
-      apiRequest<SalesOrder[]>('/sales-orders'),
-      apiRequest<PurchaseOrder[]>('/purchase-orders'),
-      apiRequest<Expense[]>('/expenses'),
-    ]);
-    setSummary(sum);
-    setItems(inv);
-    setParties(pts);
-    setSalesOrders(so);
-    setPurchaseOrders(po);
-    setExpenses(exp);
+    setWorkspaceError(null);
+    try {
+      const [sum, inv, pts, so, po, exp] = await Promise.all([
+        apiRequest<CashSummary>('/reports/cash-summary'),
+        apiRequest<Item[]>('/inventory/items'),
+        apiRequest<Party[]>('/parties'),
+        apiRequest<SalesOrder[]>('/sales-orders'),
+        apiRequest<PurchaseOrder[]>('/purchase-orders'),
+        apiRequest<Expense[]>('/expenses'),
+      ]);
+      setSummary(sum);
+      setItems(inv);
+      setParties(pts);
+      setSalesOrders(so);
+      setPurchaseOrders(po);
+      setExpenses(exp);
 
-    if (activeUser.role === 'OWNER' || activeUser.role === 'MANAGER') {
-      const staff = await apiRequest<User[]>('/users').catch(() => []);
-      setEmployees(staff);
-    } else {
-      setEmployees([]);
+      if (activeUser.role === 'OWNER' || activeUser.role === 'MANAGER') {
+        const staff = await apiRequest<User[]>('/users').catch(() => []);
+        setEmployees(staff);
+      } else {
+        setEmployees([]);
+      }
+    } catch (err) {
+      setWorkspaceError(err instanceof Error ? err.message : 'Failed to load workspace data');
     }
   }, []);
 
@@ -128,6 +134,12 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+        {workspaceError && (
+          <div role="alert" className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+            <span>{workspaceError}</span>
+            <button type="button" onClick={() => loadWorkspace(user)} className="underline font-medium">Retry</button>
+          </div>
+        )}
         {tab === 'dashboard' && <CashDashboard summary={summary} onRefresh={() => loadWorkspace(user)} />}
         {tab === 'orders' && (
           <OrdersPanel salesOrders={salesOrders} purchaseOrders={purchaseOrders} parties={parties} items={items} onRefresh={() => loadWorkspace(user)} />

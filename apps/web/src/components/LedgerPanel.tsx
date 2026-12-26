@@ -114,8 +114,8 @@ export function LedgerPanel({ parties, expenses, employees, currentUser, onRefre
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-5 space-y-3">
           <h3 className="font-semibold text-slate-900">Customers & Vendors</h3>
-          <form onSubmit={addParty} className="flex gap-2">
-            <input required placeholder="Company name" value={partyName} onChange={(e) => setPartyName(e.target.value)} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <form onSubmit={addParty} className="flex flex-wrap gap-2">
+            <input required placeholder="Company name" value={partyName} onChange={(e) => setPartyName(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             <select value={partyType} onChange={(e) => setPartyType(e.target.value as 'CUSTOMER' | 'VENDOR')} className="rounded-lg border border-slate-300 px-2 py-2 text-sm">
               <option value="CUSTOMER">Customer</option>
               <option value="VENDOR">Vendor</option>

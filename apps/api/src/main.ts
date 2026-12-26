@@ -11,7 +11,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(helmet());
   app.enableCors({
-    origin: (process.env.CORS_ORIGIN || 'http://localhost:5100').split(','),
+    origin: (process.env.CORS_ORIGIN || 'http://127.0.0.1:13401,http://localhost:13401').split(','),
     credentials: true,
   });
   app.setGlobalPrefix('api');
@@ -27,8 +27,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  const port = Number(process.env.API_PORT || 5101);
-  await app.listen(port);
+  const port = Number(process.env.API_PORT || 14401);
+  await app.listen(port, '127.0.0.1');
 
   const close = async () => {
     await app.close();
