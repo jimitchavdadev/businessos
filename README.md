@@ -156,3 +156,7 @@ cd apps/web && pnpm exec playwright test --reporter=list
 ## Contribution Guidelines
 
 Create a feature branch from `dev`, ensure `tsc --noEmit`, Jest unit/E2E tests, and Playwright + Axe checks pass, keep source files concise (`<= 200` lines), and open a pull request with verification evidence.
+
+## License
+
+Copyright 2026 Jimit Chavda. Licensed under the [Apache License, Version 2.0](LICENSE).
