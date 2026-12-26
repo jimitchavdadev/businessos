@@ -23,7 +23,7 @@ import { UsersModule } from './users/users.module';
       useFactory: (config: ConfigService) => ({
         connection: {
           host: config.get<string>('REDIS_HOST', '127.0.0.1'),
-          port: Number(config.get<number>('REDIS_PORT', 6381)),
+          port: Number(config.get<number>('REDIS_PORT', 16701)),
           db: Number(config.get<number>('REDIS_DB', 1)),
         },
       }),

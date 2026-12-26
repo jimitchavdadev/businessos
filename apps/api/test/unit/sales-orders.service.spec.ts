@@ -28,6 +28,7 @@ describe('SalesOrdersService (unit)', () => {
             }),
           },
           item: {
+            updateMany: jest.fn().mockResolvedValue({ count: 0 }),
             findUnique: jest.fn().mockResolvedValue({ id: 'i1', sku: 'SKU-1', stockQty: 2 }),
           },
         }),

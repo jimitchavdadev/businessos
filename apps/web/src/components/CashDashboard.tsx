@@ -37,14 +37,18 @@ export function CashDashboard({ summary, onRefresh }: Props) {
   }
 
   async function downloadCsv() {
-    const csv = await apiRequest<string>('/reports/export.csv');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'businessos-summary.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const csv = await apiRequest<string>('/reports/export.csv');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'businessos-summary.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setJobState(err instanceof Error ? err.message : 'CSV export failed');
+    }
   }
 
   if (!summary) {

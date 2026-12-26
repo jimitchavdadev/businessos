@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PartyType, PurchaseOrderStatus, StockMovementType } from '@prisma/client';
 import { AuditService } from '../common/audit.service';
@@ -42,7 +43,7 @@ export class PurchaseOrdersService {
       return { itemId: line.itemId, quantity: line.quantity, unitCost, lineTotal };
     });
 
-    const poNumber = `PO-${Date.now().toString().slice(-6)}`;
+    const poNumber = `PO-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 4).toUpperCase()}`;
     const po = await this.prisma.purchaseOrder.create({
       data: {
         poNumber,

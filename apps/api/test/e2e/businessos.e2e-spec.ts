@@ -137,4 +137,30 @@ describe('BusinessOS API E2E', () => {
       .send({ quantityDelta: -999 })
       .expect(400);
   });
+
+  it('rejects invalid payloads, duplicate SKUs, and supports cancelling confirmed sales orders', async () => {
+    await request(app.getHttpServer())
+      .post('/api/inventory/items')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ sku: 'TST-001', name: 'Dup', category: 'Hardware', unitCost: 10, salePrice: 20 })
+      .expect(409);
+
+    await request(app.getHttpServer())
+      .post('/api/sales-orders')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ customerId, lines: [] })
+      .expect(400);
+
+    const soRes = await request(app.getHttpServer())
+      .post('/api/sales-orders')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ customerId, lines: [{ itemId, quantity: 1 }] })
+      .expect(201);
+
+    const cancelled = await request(app.getHttpServer())
+      .post(`/api/sales-orders/${soRes.body.id}/cancel`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .expect(201);
+    expect(cancelled.body.status).toBe('CANCELLED');
+  });
 });

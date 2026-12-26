@@ -73,11 +73,25 @@ export class InventoryService {
   async adjustStock(actorId: string, id: string, dto: AdjustStockDto) {
     if (dto.quantityDelta === 0) throw new BadRequestException('Quantity delta must be non-zero');
     const updated = await this.prisma.$transaction(async (tx) => {
-      const item = await tx.item.findUnique({ where: { id } });
-      if (!item) throw new NotFoundException('Inventory item not found');
-      const nextQty = item.stockQty + dto.quantityDelta;
-      if (nextQty < 0) throw new BadRequestException('Stock quantity cannot become negative');
-      const saved = await tx.item.update({ where: { id }, data: { stockQty: nextQty } });
+      if (dto.quantityDelta < 0) {
+        const dec = await tx.item.updateMany({
+          where: { id, stockQty: { gte: -dto.quantityDelta } },
+          data: { stockQty: { increment: dto.quantityDelta } },
+        });
+        if (dec.count === 0) {
+          const item = await tx.item.findUnique({ where: { id } });
+          if (!item) throw new NotFoundException('Inventory item not found');
+          throw new BadRequestException('Stock quantity cannot become negative');
+        }
+      } else {
+        const item = await tx.item.findUnique({ where: { id } });
+        if (!item) throw new NotFoundException('Inventory item not found');
+        await tx.item.update({
+          where: { id },
+          data: { stockQty: { increment: dto.quantityDelta } },
+        });
+      }
+      const saved = await tx.item.findUniqueOrThrow({ where: { id } });
       await tx.stockMovement.create({
         data: {
           itemId: id,
